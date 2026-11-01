@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Reading"
+  short_description: "精读已结构化的正文与附录，输出一句话贡献、九问分析及可回查证据"
+  default_prompt: "Use $paper-reading to read my structured papers and supplements, produce the contribution sentence and nine-question analysis, and verify evidence and gaps."

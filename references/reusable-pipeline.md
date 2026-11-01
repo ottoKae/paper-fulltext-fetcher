@@ -1,4 +1,4 @@
-# 可复用的获取、结构化与归档
+# 可复用的获取、结构化、归档与精读
 
 目标：用一份书目和私有工作区重复执行同一流程，不依赖某个综述项目的脚本、学校或机器路径。
 
@@ -29,6 +29,8 @@
 4. 每个主机检查HTTP路线台账。失败或受限路线不自动恢复；其他独立获准主机仍可继续。重定向按当前来源的主机白名单检查，嵌套子域沿用获取器规则，不自动扩大到其他出版社或CDN。
 5. 再次审计，注册本地全文，运行Docling转换、质控和完整性检查。
 6. 新建只读用途的归档快照，核对原件及派生哈希，生成索引和SQLite全文检索库。
+
+宿主代理处理正常文献整理或结构化请求时，在第6步之后继续 `paper-reading`，见下文。原始批次命令本身不执行语言模型分析，也不因新增精读改变旧获取统计或退出码。
 
 `--skip-structure`只完成获取及原件归档。`--no-tables`明确关闭表格提取，不得解释为论文没有表格。普通结构化使用base；高精度表格或OCR修复仍通过`paper-corpus`的定向命令处理，不对全库自动重试。
 
@@ -77,6 +79,26 @@ library/
 ```
 
 `archive`默认也是预览。已有归档目录拒绝覆盖。可用`--sources-metadata`传入版本依据，`--previous-snapshot`传入本格式旧库。验证检查原件、派生文件、逐篇元数据、输入哈希、文本块定位和索引数量，不证明科学结论正确。
+
+## 归档后的代理精读
+
+正常文献整理或结构化任务不能停在生成 Markdown、JSON 或输入模板。宿主代理在合格快照上自动调用 `paper-reading`，先写一句话贡献，再完成九问分析。显式只下载、只转换、不分析或仅选部分问题的请求保持原范围，记录精读跳过理由或问题子集。
+
+```powershell
+& .\scripts\run.ps1 workflow reading-prepare `
+  --snapshot ..\my-review\libraries\snapshot-001 `
+  --selection ..\my-review\reading-selection.txt `
+  --supplement-map ..\my-review\supplement-map.json `
+  --output-dir ..\my-review\reading\run-001 --execute
+```
+
+`reading-prepare` 冻结输入，不生成科学答案。代理随后通读实际正文及已绑定附录，按 [精读流程](paper-reading.md) 写入 `reading.json`、图表覆盖记录及证据，并进行内容复核。原件、快照与历史结果不变。附录可来自独立快照，但必须有版本和归属依据；无映射表示状态未知。结构化质量警告仍然有效，不能用新报告静默消除。
+
+```powershell
+& .\scripts\run.ps1 workflow reading-verify --run ..\my-review\reading\run-001 --render
+```
+
+验证按 [精读数据契约](../assets/paper-reading.schema.json) 检查输入、证据、问题与覆盖，并生成 Markdown。它不证明科学推理正确。完整完成、带缺口完成、质量阻塞和源材料缺失单独报告。已有运行不覆盖；修订建立新运行。直接运行批次或 corpus CLI、但没有代理继续分析时，只能报告结构化结果及精读待办，不能声称已自动读完。
 
 ## 可重复验证
 

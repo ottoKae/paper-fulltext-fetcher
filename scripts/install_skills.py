@@ -9,7 +9,7 @@ from pathlib import Path
 from release_tools import manifest_paths
 
 
-NAMES = ("paper-workflow", "paper-search", "paper-fulltext-fetcher", "paper-corpus")
+NAMES = ("paper-workflow", "paper-search", "paper-fulltext-fetcher", "paper-corpus", "paper-reading")
 
 
 def runtime_files(root):
@@ -62,7 +62,7 @@ def install(root, destination, execute=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Install four skills and one versioned shared runtime; preview by default")
+    parser = argparse.ArgumentParser(description="Install five skills and one versioned shared runtime; preview by default")
     parser.add_argument("--destination", type=Path, default=Path.home() / ".agents/skills")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()

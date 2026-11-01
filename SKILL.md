@@ -1,6 +1,6 @@
 ---
 name: paper-fulltext-fetcher
-description: Compatibility entry for lawful scholarly full-text acquisition, validation and optional local corpus preparation. For new installations use the four modular skills bundled in .agents/skills.
+description: Compatibility entry for lawful scholarly full-text acquisition, validation, local corpus preparation and evidence-grounded reading. For new installations use the five modular skills bundled in .agents/skills.
 ---
 
 # Paper Fulltext Fetcher — compatibility entry
@@ -13,6 +13,7 @@ For Ponytail or another host, follow the current [browser capability boundaries]
 
 - For topic-based search or registering database exports, read [paper-search](.agents/skills/paper-search/SKILL.md).
 - For verified local PDF/XML parsing, read [paper-corpus](.agents/skills/paper-corpus/SKILL.md).
+- After structured sources pass quality checks, read [paper-reading](.agents/skills/paper-reading/SKILL.md) for a one-sentence contribution and nine evidence-linked questions. The host agent performs this stage; CLI preparation alone is not a completed reading.
 - For a cross-stage request, read [paper-workflow](.agents/skills/paper-workflow/SKILL.md).
 
-Existing `scripts/run.ps1` acquisition and `corpus` commands remain supported. New installations should use `scripts/install_skills.py` to install four entries with a single shared runtime. Never copy only this file, personal configurations, browser profiles or research data into a release.
+Existing `scripts/run.ps1` acquisition and `corpus` commands remain supported. New installations should use `scripts/install_skills.py` to install five entries with a single shared runtime. Never copy only this file, personal configurations, browser profiles or research data into a release.

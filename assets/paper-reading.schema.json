@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:paper-fulltext-fetcher:paper-reading-v1",
+  "title": "Agent-authored reading and visual coverage artifacts",
+  "description": "The runtime checks this structural subset plus frozen sources, scope, locators and coverage. Scientific accuracy and visual inspection require an identified human or agent review; passing this schema alone is not completion.",
+  "oneOf": [{"$ref": "#/$defs/report"}, {"$ref": "#/$defs/coverage"}],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "texts": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "references": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "locator": {
+      "oneOf": [
+        {"type": "object", "required": ["page_start", "page_end"], "additionalProperties": false,
+         "properties": {"page_start": {"type": "integer", "minimum": 1}, "page_end": {"type": "integer", "minimum": 1}}},
+        {"type": "object", "required": ["xpath"], "additionalProperties": false,
+         "properties": {"xpath": {"type": "string", "pattern": "^/"}}}
+      ]
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "source_id", "source_sha256", "chunks_sha256", "chunk_id", "locator", "table_figure", "statement"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "source_id": {"$ref": "#/$defs/text"},
+        "source_sha256": {"$ref": "#/$defs/hash"}, "chunks_sha256": {"$ref": "#/$defs/hash"},
+        "chunk_id": {"$ref": "#/$defs/text"}, "locator": {"$ref": "#/$defs/locator"},
+        "table_figure": {"type": "string"}, "statement": {"$ref": "#/$defs/text"}
+      }
+    },
+    "experiment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "purpose", "conditions", "result", "conclusion", "evidence_ids"],
+      "properties": {
+        "name": {"$ref": "#/$defs/text"}, "purpose": {"$ref": "#/$defs/text"},
+        "conditions": {"$ref": "#/$defs/text", "description": "Dataset/split, phase, model/backbone, baseline, metric, parameters and controlled variation; explicitly mark unreported conditions."},
+        "result": {"$ref": "#/$defs/text"}, "conclusion": {"$ref": "#/$defs/text"},
+        "evidence_ids": {"$ref": "#/$defs/references"}
+      }
+    },
+    "question": {
+      "type": "object", "additionalProperties": false, "required": ["id", "answer", "evidence_ids"],
+      "properties": {
+        "id": {"enum": ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9"]},
+        "answer": {"$ref": "#/$defs/text"}, "evidence_ids": {"$ref": "#/$defs/references"},
+        "experiments": {"type": "array", "items": {"$ref": "#/$defs/experiment"}},
+        "experiments_not_applicable": {"$ref": "#/$defs/text"},
+        "author_limitations": {"$ref": "#/$defs/texts"}, "inferred_limitations": {"$ref": "#/$defs/texts"},
+        "extensions": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"$ref": "#/$defs/text"}},
+        "overall_assessment": {"$ref": "#/$defs/text"}
+      },
+      "description": "Runtime additionally enforces frozen scope/order; Q1 <=150 visible characters; Q4 <=300 and no formula; Q5 experiments or an evidence-backed non-applicability explanation; Q6 separated limitations; Q8 3-5 questions; Q9 robustness assessment. Whitespace is excluded from length, punctuation and Latin characters count."
+    },
+    "report": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "record_id", "input_manifest_sha256", "contribution", "questions", "evidence", "gaps", "author", "review"],
+      "properties": {
+        "schema": {"const": "paper-reading-v1"}, "record_id": {"$ref": "#/$defs/text"},
+        "input_manifest_sha256": {"$ref": "#/$defs/hash"},
+        "contribution": {"type": "object", "additionalProperties": false, "required": ["text", "evidence_ids"],
+                         "properties": {"text": {"$ref": "#/$defs/text"}, "evidence_ids": {"$ref": "#/$defs/references"}}},
+        "questions": {"type": "array", "minItems": 1, "maxItems": 9, "items": {"$ref": "#/$defs/question"}},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+        "gaps": {"$ref": "#/$defs/texts"},
+        "author": {"type": "object", "additionalProperties": false, "required": ["actor", "created_utc", "model"],
+                   "properties": {"actor": {"$ref": "#/$defs/text"}, "created_utc": {"$ref": "#/$defs/text"}, "model": {"$ref": "#/$defs/text"}}},
+        "review": {"type": "object", "additionalProperties": false, "required": ["actor", "reviewed_utc", "decision", "note"],
+                   "properties": {"actor": {"$ref": "#/$defs/text"}, "reviewed_utc": {"$ref": "#/$defs/text"},
+                                  "decision": {"enum": ["passed", "needs_review"]}, "note": {"$ref": "#/$defs/text"}}}
+      }
+    },
+    "visual": {
+      "type": "object", "additionalProperties": false,
+      "required": ["label", "kind", "result_item", "locator", "method", "finding"],
+      "properties": {
+        "label": {"$ref": "#/$defs/text"}, "kind": {"enum": ["table", "figure"]}, "result_item": {"type": "boolean"},
+        "locator": {"$ref": "#/$defs/locator"}, "method": {"enum": ["visual", "source_text", "unread"]},
+        "finding": {"$ref": "#/$defs/text", "description": "Actual check finding, non-result classification reason, or reason unread."}
+      }
+    },
+    "coverageSource": {
+      "type": "object", "additionalProperties": false, "required": ["source_id", "inventory_reviewed", "items"],
+      "properties": {
+        "source_id": {"$ref": "#/$defs/text"}, "inventory_reviewed": {"type": "boolean"},
+        "read_pages": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+        "read_complete": {"type": "boolean"}, "items": {"type": "array", "items": {"$ref": "#/$defs/visual"}}
+      }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "record_id", "input_manifest_sha256", "sources"],
+      "properties": {
+        "schema": {"const": "paper-reading-coverage-v1"}, "record_id": {"$ref": "#/$defs/text"},
+        "input_manifest_sha256": {"$ref": "#/$defs/hash"},
+        "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/coverageSource"}}
+      }
+    }
+  }
+}

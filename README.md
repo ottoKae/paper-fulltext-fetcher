@@ -1,16 +1,16 @@
 # Paper Fulltext Fetcher
 
-**全面检索论文，通过用户合法渠道获取 PDF，将全文转成结构化信息。**
+**检索与合法获取论文，结构化全文，再由宿主代理完成有来源依据的精读。**
 
 一个面向 Codex、也可独立运行的论文工作流助手：从文献清单到本地全文库，再到可检索、可定位的结构化语料，为快速查找论文、获取原文、整理证据和撰写综述提供基础。
 
 ```text
-文献检索与书目汇集 → 多源发现全文 → 合法下载与校验 → PDF 结构化 → 后续检索、阅读与综述
+文献检索与书目汇集 → 合法下载与校验 → 全文结构化与质量检查 → Step 1 核心贡献 → Step 2 九问精读
 ```
 
 可以从已有书目开始，也可以整理已经下载的论文，不必每次重跑整个流程。
 
-## 三项核心能力
+## 四项核心能力
 
 ### 1. 全面检索论文，发现全文来源
 
@@ -28,7 +28,13 @@
 
 使用本地 Docling 将已验证的 PDF/JATS XML 转为 **JSON、Markdown 和分块文本（JSONL）**，整理正文、章节和表格，按需进行 OCR，并保留论文标识、来源哈希及页码、版面坐标或 XML 定位信息。
 
-这些结果可以接入后续全文搜索、知识库/RAG、阅读助手与综述写作流程，支持“找到相关内容 → 回到原文 → 核对证据”。本仓库负责获取和结构化准备，**不内置完整的语义检索系统，也不直接生成综述或确认研究结论**。
+这些结果可以接入全文搜索、知识库/RAG、阅读与综述写作流程，支持“找到相关内容 → 回到原文 → 核对证据”。本仓库不内置完整的语义检索系统。
+
+### 4. 结合正文与附录精读论文
+
+`paper-reading` 由宿主代理执行两步精读：先用一句话说明核心贡献，再回答动机、问题、已有方法局限、方法流程、实验、局限、价值、研究延伸和异常核查九个问题。实验部分记录数据划分、训练参数、对照条件、消融和结果依据。未报告的参数保留为缺项，不靠常用配置补全。
+
+完整整理任务在结构化和归档验证后默认进入精读。明确要求“只下载”或“只转换”时，按用户范围停止。`reading-prepare` 冻结正文和附录来源；`reading-verify` 检查报告字段、哈希、定位和覆盖记录。**命令本身不调用语言模型，也不能证明分析正确。**宿主代理需要实际阅读来源，并记录独立复核。详见[精读流程与输出契约](references/paper-reading.md)。
 
 ## 出版社与实际使用
 
@@ -40,7 +46,7 @@
 
 ### 交给 Codex
 
-仓库提供 **3 个独立功能 Skill＋1 个轻量总入口**：
+仓库提供 **4 个独立功能 Skill＋1 个轻量总入口**：
 
 | Skill | 适用任务 |
 |---|---|
@@ -48,6 +54,7 @@
 | `paper-search` | 制定主题检索策略，登记实际数据库导出、保留来源并按准确DOI去重 |
 | `paper-fulltext-fetcher` | 校园网诊断、全文发现、合法获取、接收校验与审计 |
 | `paper-corpus` | 本地Docling结构化、定位和质量检查 |
+| `paper-reading` | 正文与附录的 Step 1、Step 2 精读，保留证据定位和缺项 |
 
 在本仓库内使用 Codex 时，技能位于 `.agents/skills/`。若要在其他综述目录使用，先克隆仓库，再预览用户级安装：
 
@@ -56,7 +63,7 @@ python .\scripts\install_skills.py
 python .\scripts\install_skills.py --execute
 ```
 
-安装器将四个入口和一套版本化共享后端放入用户技能目录；不复制当前 `.venv`、论文或私人配置，不修改网络设置，也不覆盖已有技能。按安装输出定位共享后端并运行其 `scripts/bootstrap.ps1`。目录可用 `--destination` 指定；详细跨平台说明见[共享运行环境](references/skill-runtime.md)。
+安装器将五个入口和一套版本化共享后端放入用户技能目录；不复制当前 `.venv`、论文或私人配置，不修改网络设置，也不覆盖已有技能。按安装输出定位共享后端并运行其 `scripts/bootstrap.ps1`。目录可用 `--destination` 指定；详细跨平台说明见[共享运行环境](references/skill-runtime.md)。
 
 不要只复制 `SKILL.md`。根目录的同名 Skill 保留为旧版兼容入口，新旧安装二选一，避免重复加载。若新技能未出现，再重载客户端。提供书目、已有全文目录和可用的合法渠道，例如：
 
@@ -70,6 +77,22 @@ python .\scripts\install_skills.py --execute
 跨阶段请求可直接使用 `$paper-workflow`。检索 Skill 可以编写查询和指导可用数据库检索，但当前后端**不会替用户执行所有学术数据库搜索**；`workflow search-register` 负责冻结真实导出与检索证据，见[检索记录说明](references/search-evidence.md)。
 
 已有 PDF 时，可从文件校验与结构化开始，不必重新下载。
+
+### 结构化后精读正文与附录
+
+宿主代理按 `paper-corpus` 的交接规则进入 `paper-reading`。准备已验证的归档快照、论文 ID 清单和明确的附录对应表后，可预览并冻结精读输入：
+
+```powershell
+& .\scripts\run.ps1 workflow reading-prepare --snapshot ..\my-review\library --selection ..\my-review\selection.json --supplement-map ..\my-review\supplement-map.json --output-dir ..\my-review\reading\run-001
+```
+
+加 `--execute` 后创建新目录。宿主代理阅读实际来源，完成 `reading.json` 和 `coverage.json`，再执行：
+
+```powershell
+& .\scripts\run.ps1 workflow reading-verify --run ..\my-review\reading\run-001 --render
+```
+
+验证命令生成可读报告和验证回执。它会拒绝来源哈希不一致、引用定位错误和报告缺项；科学内容仍需独立复核。来源没有报告的训练参数、未找到的附录和未读清楚的图表须分别记录。修改已冻结的输入或报告时使用新运行目录。具体映射格式、九问要求和状态定义见[精读流程](references/paper-reading.md)。
 
 ### 重复使用：下载 → Docling → 同目录归档
 
@@ -212,6 +235,7 @@ Linux / macOS 先执行 `.venv/bin/python -m pip install -r requirements-corpus.
 | [人工导入](references/manual-import.md) | 人工下载、文件匹配与扫描版 PDF |
 | [结构化工作流](references/corpus-preparation.md) | Docling、OCR、小样本验证与批处理 |
 | [结构化字段](references/corpus-schema.md) | 语料目录、文本块及原文定位信息 |
+| [精读流程](references/paper-reading.md) | Step 1、Step 2、正文与附录关系、证据和完成条件 |
 | [状态与日志](references/status-and-logs.md) | 获取结果、失败原因与审计字段 |
 | [隐私与发布](references/privacy-and-publication.md) | 敏感数据保护与发布检查 |
 

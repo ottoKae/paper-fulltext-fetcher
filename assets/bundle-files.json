@@ -6,6 +6,7 @@
     "requirements-corpus.txt",
     "assets/acquisition.example.toml",
     "assets/bundle-files.json",
+    "assets/paper-reading.schema.json",
     "scripts/bootstrap.ps1",
     "scripts/run.ps1",
     "scripts/install_skills.py",
@@ -14,6 +15,7 @@
     "scripts/library_tools.py",
     "scripts/paper_fulltext_fetcher.py",
     "scripts/workflow_tools.py",
+    "scripts/reading_tools.py",
     "scripts/browser_bridge.mjs",
     "scripts/campus_support.py",
     "scripts/corpus_tool.py",
@@ -38,7 +40,8 @@
     "references/skill-runtime.md",
     "references/status-and-logs.md",
     "references/workflow.md",
-    "references/reusable-pipeline.md"
+    "references/reusable-pipeline.md",
+    "references/paper-reading.md"
   ],
   "public_additions": [
     ".gitignore",
@@ -54,10 +57,13 @@
     ".agents/skills/paper-fulltext-fetcher/agents/openai.yaml",
     ".agents/skills/paper-corpus/SKILL.md",
     ".agents/skills/paper-corpus/agents/openai.yaml",
+    ".agents/skills/paper-reading/SKILL.md",
+    ".agents/skills/paper-reading/agents/openai.yaml",
     "tests/test_helper.py",
     "tests/test_corpus_tool.py",
     "tests/test_workflow_tools.py",
     "tests/test_browser_bridge.mjs",
-    "tests/e2e_reuse.py"
+    "tests/e2e_reuse.py",
+    "tests/e2e_reading.py"
   ]
 }

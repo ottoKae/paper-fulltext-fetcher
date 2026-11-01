@@ -274,9 +274,11 @@ def search_register(args):
 def build_parser():
     import batch_pipeline
     import library_tools
+    import reading_tools
 
     parser = argparse.ArgumentParser(description="Portable campus acquisition and search-evidence helpers")
     commands = parser.add_subparsers(dest="command", required=True)
+    reading_tools.add_parsers(commands)
     batch = commands.add_parser("batch", help="Preview or resume an approved acquisition, local Docling and immutable library batch")
     batch.add_argument("--config", type=Path, required=True)
     batch.add_argument("--output-dir", type=Path, required=True)
